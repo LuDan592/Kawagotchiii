@@ -4,6 +4,8 @@ local rows = {
     ["title.start"] = { "按 A 开始", "Aで始める", "Press A to start" },
     ["title.continue"] = { "按 A 继续", "Aで続ける", "Press A to continue" },
     ["ui.start_hint"] = { "START 暂停 / 设置 · 键盘 Esc / P", "START ポーズ / 設定・キーボード Esc / P", "START Pause / settings · Esc / P on keyboard" },
+    -- 安卓/iOS 没有键盘，标题页只提示 START（手机返回键同样打开暂停）
+    ["ui.start_hint_mobile"] = { "START 暂停 / 设置", "START ポーズ / 設定", "START Pause / settings" },
     ["pause.title"] = { "暂停", "ポーズ", "Paused" },
     ["pause.resume"] = { "继续", "続ける", "Resume" },
     ["pause.settings"] = { "设置", "設定", "Settings" },
@@ -886,7 +888,7 @@ local cook_rows = {
     ["cook.dish.piestew"] = { "酥皮炖菜", "パイシチュー", "Pie stew" },
     ["cook.dish.pudding"] = { "硬布丁", "かためのプリン", "Firm pudding" },
     ["cook.dish.dark"] = { "不知道是什么的煮糊了的菜", "なんだかわからない焦げた料理", "A burnt something-or-other" },
-    ["cook.src.friedrice"] = { "游戏改编（作者 点的菜）", "ゲームアレンジ", "Game original" },
+    ["cook.src.friedrice"] = { "游戏改编（作者点的菜）", "ゲームアレンジ", "Game original" },
     ["cook.src.hotcake"] = { "动画第 1 话《松饼》", "アニメ第1話「ホットケーキ」", "Anime ep. 1 \"Hotcakes\"" },
     ["cook.src.cake"] = { "游戏改编", "ゲームアレンジ", "Game original" },
     ["cook.src.pizza"] = { "游戏改编", "ゲームアレンジ", "Game original" },

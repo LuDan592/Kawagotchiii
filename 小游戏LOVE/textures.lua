@@ -14,6 +14,9 @@ local env=tonumber(os.getenv('CHII_TEXTURE_MB'))
 if env and env>=2 then T.limit=math.floor(env*1024*1024) end
 local function dimensions(path)
     T.header_reads=(T.header_reads or 0)+1
+    -- 网页版（love.js 11.4）：File:open 打不开时直接抛错（11.5 是返回 false），且文件不存在也会抛
+    -- 「Could not open file … Does not exist」，把整个游戏弄崩。可选图（读书合图等）缺了很正常，
+    -- 所以先查文件在不在，再用 pcall 兜住 open/read，任何失败都当作「没有这张图」。
     if not love.filesystem.getInfo(path,'file') then return end
     local ok,h=pcall(function()
         local file=love.filesystem.newFile(path)

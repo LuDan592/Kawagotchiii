@@ -10,7 +10,7 @@ A fan-made virtual pet game for retro handhelds (muOS / PortMaster) and Android,
 
 - **电脑**：装 [LÖVE 11.x](https://love2d.org/)，然后 `love 小游戏LOVE`
 - **掌机（muOS + PortMaster）**：看 [`小游戏LOVE/port/真机安装说明.md`](小游戏LOVE/port/真机安装说明.md)
-- **安卓**：到 Releases 下载安装包
+- **安卓**：到 [Releases](https://github.com/LuDan592/Kawagotchiii/releases) 下载安装包（试玩版，开局自带 99,999 金币）
 
 按键：方向键移动，`A` 确定，`B` 返回，`START` 暂停/设置（键盘 `Esc` / `P`）。支持中文、日本語、English。
 
@@ -18,6 +18,7 @@ A fan-made virtual pet game for retro handhelds (muOS / PortMaster) and Android,
 
 - `小游戏LOVE/`：游戏本体（Lua 源码、图片、音效）
 - `小游戏LOVE/tests/`：自动测试（部分测试依赖没有公开的美术工具脚本）
+- `小游戏LOVE/android/`、`小游戏LOVE/web/`：安卓包和网页版的打包脚本（安卓包带触屏虚拟按键）
 - `掌机主题/`：muOS 的 Kawagotchiii 主题生成脚本
 
 ## 字体

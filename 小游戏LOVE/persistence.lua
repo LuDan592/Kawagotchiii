@@ -55,7 +55,14 @@ function P.decode(data,now)
     end)
     return ok and P.valid(f) and f or nil
 end
-local function read(path,now) return P.decode(love.filesystem.read(path),now) end
+-- 不存在的档直接当作没有：LÖVE 11.5 返回 nil，网页版 love.js 11.4 会抛错，两种都按「无档」处理。
+local function raw(path)
+    if not love.filesystem.getInfo(path,'file') then return nil end
+    local ok,data=pcall(love.filesystem.read,path)
+    return ok and data or nil
+end
+P.raw=raw
+local function read(path,now) return P.decode(raw(path),now) end
 local function root() return love.filesystem.getSaveDirectory()..'/' end
 -- 掌机断电：rename 只保证目录项原子替换，数据可能还在页缓存里。Linux（muOS）上先 fsync 文件再改名，
 -- 改名后 fsync 目录；其他平台或 FFI 不可用时静默跳过（PhysFS 关闭文件已写完整）。
@@ -72,9 +79,21 @@ do
         end
     end
 end
+-- 网页版：存档目录在 Emscripten 虚拟文件系统（IndexedDB），没有 fsync；os.rename 不可用时
+-- 退回「写目标 → 校验 → 删临时档」，页面再把整个目录同步进 IndexedDB（见 web/index.html）。
+local function copy_replace(from,to)
+    local data=assert(raw(from),'Missing temp save '..from)
+    assert(love.filesystem.write(to,data))
+    assert(raw(to)==data,'Save copy verification failed')
+    love.filesystem.remove(from)
+end
 local function replace(from,to)
     sync(root()..from)
-    assert(os.rename(root()..from,root()..to))
+    local ok,renamed=pcall(os.rename,root()..from,root()..to)
+    if not (ok and renamed) then
+        assert(love.system and love.system.getOS()=='Web','Save rename failed')
+        return copy_replace(from,to)
+    end
     sync(root())
 end
 -- 主档 → 已校验但未来得及改名的新临时档 → 上一份备份。临时档只在写入并校验通过后才会改名，
@@ -87,7 +106,7 @@ function P.save(f,now)
     local data='return '..P.encode(f)..'\n'
     assert(love.filesystem.write('save.lua.tmp',data))
     assert(read('save.lua.tmp',now),'Save verification failed')
-    local old=love.filesystem.read('save.lua')
+    local old=raw('save.lua')
     if P.decode(old,now) then
         assert(love.filesystem.write('save.lua.bak.tmp',old))
         replace('save.lua.bak.tmp','save.lua.bak')

@@ -18,7 +18,7 @@ import json
 game = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--love", default=str(Path.home() / "Applications/love.app/Contents/MacOS/love"))
-parser.add_argument("--modes", nargs="+", default=["life", "reload", "playbot", "outing", "daytime", "toubatsu", "dodge", "balance", "trio", "i18n", "roam", "anim", "home2", "life2", "cutscene", "festival", "contest", "mp", "visits", "readfix", "minigames", "cooking", "encounters", "outfits", "wallet", "pantry", "logic", "ui", "audio", "sfx", "perf", "text", "layout"])
+parser.add_argument("--modes", nargs="+", default=["life", "reload", "playbot", "outing", "daytime", "toubatsu", "dodge", "balance", "trio", "i18n", "roam", "anim", "home2", "life2", "cutscene", "festival", "contest", "mp", "visits", "readfix", "minigames", "cooking", "encounters", "outfits", "wallet", "pantry", "logic", "ui", "audio", "sfx", "perf", "text", "layout", "touch"])
 parser.add_argument("--layout-suite", choices=["full", "b2"], default="full", help="layout coverage; b2 checks only the assigned B2 items")
 parser.add_argument("--languages", nargs="+", default=["zh", "ja", "en"])
 parser.add_argument("--shots", type=Path, help="Override capture root (festival: 测试截图/节日; contest: 测试截图/比赛)")

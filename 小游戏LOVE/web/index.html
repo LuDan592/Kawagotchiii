@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chiikawa 养成">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#000000">
+<title>Chiikawa 养成</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #000; overflow: hidden; position: fixed; inset: 0;
+    overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans", sans-serif;
+  }
+  /* 画布占满安全区；左右刘海只让出一部分，横屏两侧留给按键。 */
+  #canvas {
+    position: fixed; display: block; border: 0; outline: none; touch-action: none;
+    left: max(0px, calc(env(safe-area-inset-left) - 20px));
+    right: max(0px, calc(env(safe-area-inset-right) - 20px));
+    top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
+    width: calc(100% - max(0px, calc(env(safe-area-inset-left) - 20px)) - max(0px, calc(env(safe-area-inset-right) - 20px)));
+    height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  #cover {
+    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(circle at 50% 40%, #fff6ea 0%, #ffe3ea 70%, #f7cfd9 100%);
+    color: #6b4a3a; text-align: center;
+  }
+  #cover img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 6px 18px rgba(150, 90, 90, .25); }
+  #cover h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+  #bar { width: min(70vw, 360px); height: 14px; border-radius: 7px; background: rgba(120, 80, 70, .15); overflow: hidden; }
+  #fill { width: 0%; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #f59ab0, #f7b267); transition: width .2s; }
+  #status { font-size: 14px; min-height: 20px; opacity: .8; }
+  #start {
+    display: none; font-size: 22px; font-weight: 600; padding: 16px 30px; border-radius: 30px; border: 0;
+    background: #f58aa5; color: #fff; box-shadow: 0 4px 0 #d86c88; animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  #err { display: none; max-width: 86vw; font-size: 13px; color: #a3283e; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+<div id="cover">
+  <img src="apple-touch-icon.png" alt="">
+  <h1>Chiikawa 养成</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="status">加载中 Loading…</div>
+  <button id="start" type="button">点一下开始 / Tap to start</button>
+  <div id="err"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  // ---- 1. 清晰度：Retina 最高按 2 倍渲染（3 倍屏太吃 GPU，画面本身只有 720×480）----
+  var realDpr = window.devicePixelRatio || 1;
+  try { Object.defineProperty(window, "devicePixelRatio", { get: function () { return Math.min(2, realDpr); } }); } catch (e) {}
+
+  // ---- 2. 记下页面里所有 AudioContext，点「开始」时统一 resume（iOS 只允许手势后出声）----
+  var contexts = [];
+  window.__chiiAudioContexts = contexts;
+  ["AudioContext", "webkitAudioContext"].forEach(function (name) {
+    var Native = window[name];
+    if (!Native) return;
+    var Wrapped = function (opts) {
+      var ctx = opts === undefined ? new Native() : new Native(opts);
+      contexts.push(ctx);
+      return ctx;
+    };
+    Wrapped.prototype = Native.prototype;
+    window[name] = Wrapped;
+  });
+  function unlockAudio() {
+    contexts.forEach(function (ctx) {
+      try {
+        if (ctx.state !== "running") ctx.resume();
+        // 旧 iOS 还要在手势里真的播一下：放一个 1 帧的静音缓冲。
+        var src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination); src.start(0);
+      } catch (e) {}
+    });
+  }
+  window.__chiiAudioState = function () { return contexts.map(function (c) { return c.state; }); };
+
+  // ---- 3. 禁止滚动、回弹、双指缩放、长按选择 ----
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend", "dblclick", "contextmenu", "selectstart"].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  window.addEventListener("keydown", function (e) {
+    if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
+  }, false);
+  // 被系统打断（来电、切 App）回来后，第一下触摸再恢复一次声音。
+  document.addEventListener("touchend", unlockAudio, { passive: true });
+
+  // ---- 4. 存档：love.js 只在 beforeunload 写回 IndexedDB，iOS 常不触发；这里主动同步 ----
+  var SAVE = "/home/web_user/love/chiikawa_pet";
+  var lastStamp = "", syncing = false, pending = false;
+  function stamp() {
+    var FS = Module.FS, out = [];
+    if (!FS) return "";
+    try {
+      FS.readdir(SAVE).forEach(function (n) {
+        if (n === "." || n === "..") return;
+        var st = FS.stat(SAVE + "/" + n);
+        out.push(n + ":" + st.size + ":" + (+st.mtime));
+      });
+    } catch (e) { return ""; }
+    return out.sort().join("|");
+  }
+  function syncSave(force) {
+    var FS = Module.FS;
+    if (!FS || !Module.calledRun) return;
+    var s = stamp();
+    if (!force && s === lastStamp) return;
+    if (syncing) { pending = true; return; }
+    syncing = true;
+    FS.syncfs(false, function (err) {
+      syncing = false;
+      if (err) console.error("syncfs", err); else { lastStamp = s; window.__chiiLastSync = Date.now(); }
+      if (pending) { pending = false; syncSave(false); }
+    });
+  }
+  window.__chiiSyncSave = syncSave;
+  setInterval(function () { syncSave(false); }, 1500);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) syncSave(true); });
+  window.addEventListener("pagehide", function () { syncSave(true); });
+
+  // ---- 5. 加载界面 ----
+  var fill = document.getElementById("fill"), status = document.getElementById("status");
+  var startBtn = document.getElementById("start"), cover = document.getElementById("cover");
+  var errBox = document.getElementById("err");
+  var DATA_SIZE = __DATA_SIZE__, ready = false, started = false;
+  function progress(p, text) {
+    fill.style.width = Math.max(0, Math.min(100, p * 100)).toFixed(1) + "%";
+    if (text) status.textContent = text;
+  }
+  function showError(msg) {
+    errBox.style.display = "block"; errBox.textContent = "出错了 Error: " + msg;
+  }
+  function becomeReady() {
+    if (ready) return;
+    ready = true;
+    progress(1, "准备好了 Ready");
+    startBtn.style.display = "block";
+    window.__chiiReady = true;
+  }
+  function start(e) {
+    if (e) e.preventDefault();
+    if (!ready || started) return;
+    started = true;
+    unlockAudio();
+    cover.style.display = "none";
+    var c = document.getElementById("canvas");
+    c.focus();
+    window.__chiiStarted = true;
+  }
+  startBtn.addEventListener("touchend", start, { passive: false });
+  startBtn.addEventListener("click", start);
+  cover.addEventListener("click", function () { if (ready) start(); });
+
+  var canvas = document.getElementById("canvas");
+  canvas.addEventListener("webglcontextlost", function (e) {
+    e.preventDefault(); showError("WebGL context lost — 请刷新页面 / please reload");
+    cover.style.display = "flex";
+  }, false);
+
+  window.Module = {
+    arguments: ["./game.love"],
+    // 测试金币：?coins=99999 → 写 /gift_coins，游戏读到存档后发给三只（main.lua apply_gift）
+    preRun: [function () {
+      var c = new URLSearchParams(location.search).get("coins");
+      if (c && /^\d{1,6}$/.test(c)) Module.FS.writeFile("/gift_coins", c);
+    }],
+    INITIAL_MEMORY: __MEMORY__,
+    canvas: canvas,
+    printErr: function (t) { console.error(t); },
+    print: function (t) { console.log(t); },
+    setStatus: function (text) {
+      var m = /\((\d+)\/(\d+)\)/.exec(text || "");
+      if (m) {
+        var total = Math.max(+m[2], DATA_SIZE);
+        progress(0.05 + 0.85 * (+m[1] / total), "下载中 Downloading " + (+m[1] / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB");
+      }
+    },
+    totalDependencies: 0,
+    monitorRunDependencies: function (left) {
+      this.totalDependencies = Math.max(this.totalDependencies, left);
+      if (left === 0 && this.totalDependencies > 0) {
+        progress(0.95, "启动中 Starting…");
+        setTimeout(becomeReady, 300);
+      }
+    },
+    onAbort: function (what) { showError(String(what)); }
+  };
+  window.onerror = function (msg) { showError(String(msg)); };
+  progress(0.02, "加载中 Loading…");
+
+  function loadScript(src, cb) {
+    var s = document.createElement("script");
+    s.src = src + "?v=__BUILD__"; s.onload = cb;
+    s.onerror = function () { showError("无法加载 " + src); };
+    document.body.appendChild(s);
+  }
+  loadScript("game.js", function () {
+    loadScript("love.js", function () { Love(window.Module); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -18,6 +18,17 @@ function M.build(ctx)
     local function show(kind,opt) return function(c) c.show(kind,opt) end end
     add('title_continue',show('title'))
     add('title_new',show('title',{no_save=true}))
+    -- 安卓/iOS 标题页只提示 START（ui.start_hint_mobile）：本用例期间把系统名换成 Android，结束时还原
+    do
+        local real_os
+        add('title_mobile',function(c)
+            real_os=real_os or love.system.getOS
+            love.system.getOS=function() return 'Android' end
+            c.show('title')
+        end,{verify=function()
+            love.system.getOS=real_os; real_os=nil
+        end})
+    end
     add('language',show('language'))
     for _,menu in ipairs({'pause','settings'}) do for sel=1,(menu=='settings' and 6 or 4) do
         add(menu..'_'..sel,function(c) c.show('home'); c.ui().menu=menu; c.ui().sel=sel end)

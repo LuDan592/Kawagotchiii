@@ -42,7 +42,8 @@ function I:title()
         UI.panel(145, 354, 430, 60, 0.97)
         UI.fit(L(self.has_save() and "title.continue" or "title.start"),165,370,2,nil,390,"center")
         UI.panel(72,430,576,36,0.96)
-        UI.fit(L("ui.start_hint"),90,435,1,nil,540,"center")
+        local os_name = love.system and love.system.getOS()
+        UI.fit(L((os_name == "Android" or os_name == "iOS") and "ui.start_hint_mobile" or "ui.start_hint"),90,435,1,nil,540,"center")
     end
     s.bg, s.has_save = self.ctx.G.img.bg_picnic, function() return self.ctx.family() ~= nil end
     return s
@@ -109,7 +110,8 @@ function I:input(inp)
             Sfx.play("ok")
             if self.sel==1 then self:resume()
             elseif self.sel==2 then self.menu="settings"; self.sel=1; Sfx.play("menu_open")
-            elseif self.sel==3 then
+            elseif self.sel==3 or love.system.getOS()=="Web" then
+                -- 网页里退出会让画面卡死在最后一帧：存档后回标题，关页面即可离开。存档失败就留在菜单。
                 if self.ctx.save() then self.menu=nil; Voice.stop(); self.ctx.clear_held(); self.ctx.title() end
             elseif self.ctx.save() then love.event.quit() end
         end

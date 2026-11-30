@@ -263,7 +263,9 @@ function UI.outlined(s, x, y, size, color, w, align)
             outlines[oldest_key] = nil
             outline_count, outline_bytes = outline_count - 1, outline_bytes - oldest.bytes
         end
-        local image = love.graphics.newCanvas(cw, ch, { format = "rgba8", dpiscale = 1 })
+        -- 网页版 WebGL1 不一定报告 rgba8 可作画布，退回默认格式（与主画布相同）。
+        local fmt = love.graphics.getCanvasFormats()["rgba8"] and "rgba8" or "normal"
+        local image = love.graphics.newCanvas(cw, ch, { format = fmt, dpiscale = 1 })
         image:setFilter("nearest", "nearest")
         love.graphics.push("all")
         love.graphics.setCanvas(image)

@@ -6,6 +6,7 @@ local Textures = require("textures")
 local UI = require("ui")
 local Pet = require("pet")
 local Family = require("family")
+local Trial = require("trial")
 local Anim = require("anim")
 local Roam = require("roam")
 local Voice = require("voice")
@@ -18,6 +19,7 @@ require("npc_festival").install()   -- 节日配角饰品（g5）
 local Sfx = require("sfx")
 local Bgm = require("bgm")
 local Controls = require("controls")
+local Touch = require("touch")
 local L = require("lang")
 local Cast, Visits, Study = require("cast"), require("visits"), require("study")
 local Mini, Life = require("minigames"), require("life")
@@ -131,7 +133,17 @@ local function save(goal_actor)
     G.save_failed = not saved
     return saved
 end
-local function load_save() return Persistence.load(now()) end
+-- 网页版测试金币（2026-11-03 作者「给我 99999 金币试试水」）：网址带 ?coins=N 时，页面把 N 写进 /gift_coins，
+-- 读到存档后三只的钱包各设成 N，文件用完就删（只生效一次，掌机和电脑没有这个文件）。
+local function apply_gift(f)
+    local file = f and io.open("/gift_coins", "r")
+    if not file then return f end
+    local n = tonumber(file:read("*l")); file:close(); os.remove("/gift_coins")
+    if n then for _, p in ipairs(f.pets) do p.coins = math.floor(math.max(0, math.min(n, 999999))) end end
+    return f
+end
+-- 试玩版金币见 trial.lua：只有安卓 APK 包里有 trial.flag，其他版本 Trial.apply 原样返回。
+local function load_save() return Trial.apply(apply_gift(Persistence.load(now()))) end
 
 function toast(key, ...) msg, msg_t = { key = key, args = { ... } }, 150 end
 local function message()
@@ -161,7 +173,7 @@ function Language.update(s, inp)
     set_language(L.order[s.idx])
     if inp.a then
         Sfx.play("ok")
-        family = Family.new(now()); pet = family.pets[family.current]
+        family = Trial.apply(apply_gift(Family.new(now()))); pet = family.pets[family.current]
         interface:adopt(family)
         save(); scene = Home.new(); toast("home.trio")
     end
@@ -2091,6 +2103,7 @@ function love.load()
     if TEST == "voice" then G.setup_voice() end
     if TEST == "life2" then G.setup_life2() end
     if TEST == "anim" then finish(0) end
+    if TEST == "touch" then require("tests.touch").run({G=G,log=log,finish=finish,input=function() return input end}) end
     if TEST == "audio" then setup_audio_test() end
     if TEST == "sfx" then
         family=Family.new(now()); pet=family.pets[1]; pet.coins=100; scene=Home.new()
@@ -2129,7 +2142,24 @@ end
 local KEYMAP = { z = "a", x = "b", space = "a", ["return"] = "a", backspace = "b", escape="start", p="start",
                  left = "left", right = "right", up = "up", down = "down", q = "l1", e = "r1", c = "x" }
 local held_keys,held_pads={},{}
-function G.clear_held() held_keys,held_pads={},{} end
+-- 触屏虚拟键：按键名同手柄，经 PADMAP 变成同样的游戏动作；按住 A 同样算 a_down（比赛「按住 A 连吃」）。
+local PADMAP
+local touch = Touch.new({
+    on_press=function(button)
+        local action=PADMAP[button]   -- 屏幕上写的就是 A/B，不做掌机的 A/B 互换
+        if action then input[action]=true end
+    end,
+})
+G.touch=touch
+function G.clear_held() held_keys,held_pads={},{}; touch:reset() end
+-- 当前是否有任何来源按住 A（键盘 / 手柄 / 触屏）
+local function a_held()
+    for key in pairs(held_keys) do if KEYMAP[key]=="a" then return true end end
+    for _,key in pairs(held_pads) do if key=="a" then return true end end
+    for button in pairs(touch.down) do if PADMAP[button]=="a" then return true end end
+    return false
+end
+G.a_held=a_held
 -- 切到后台（失焦/最小化）时整体静音，回来恢复；只动总音量，不停 Source，
 -- 所以 BGM 位置、淡化与原声计时照常，不会回来时从头或叠音。掌机全屏通常不会失焦；
 -- 万一系统只发了「失焦」没发「获得焦点」，玩家一按键就恢复声音，不会整局静音。
@@ -2146,14 +2176,37 @@ function love.keypressed(key, scancode, isrepeat)
     held_keys[key]=true
     if KEYMAP[key] then input[KEYMAP[key]] = true end
 end
-local PADMAP = { a = "a", b = "b", start = "start", back="start", dpleft = "left", dpright = "right",
+PADMAP = { a = "a", b = "b", start = "start", back="start", dpleft = "left", dpright = "right",
                  dpup = "up", dpdown = "down", leftshoulder = "l1", rightshoulder = "r1", x = "x" }
 function love.keyreleased(key) held_keys[key]=nil end
+function love.touchpressed(id, x, y)
+    input_restores_audio()
+    touch:pressed(id, x, y)
+    -- 没按在虚拟键上的点击，才交给讨伐画面里的技能/方向按钮
+    if touch.touches[id]==nil then G.toubatsu_tap(x, y) end
+end
+function love.touchmoved(id, x, y) touch:moved(id, x, y) end
+function love.touchreleased(id) touch:released(id) end
+-- 网页版在电脑浏览器里也能用鼠标点虚拟键（触摸产生的模拟鼠标事件不重复处理）。
+function love.mousepressed(x, y, button, istouch)
+    if istouch or button~=1 or not touch.enabled then return end
+    input_restores_audio(); touch:pressed("mouse", x, y)
+end
+function love.mousemoved(x, y, dx, dy, istouch)
+    if not istouch and touch.touches.mouse~=nil and love.mouse.isDown(1) then touch:moved("mouse", x, y) end
+end
+function love.mousereleased(x, y, button, istouch)
+    if not istouch and button==1 then touch:released("mouse") end
+end
+-- 安卓/iOS：切到后台后系统可能直接杀进程（划掉最近任务不保证调 love.quit），离开前先存一次档。
+local MOBILE_OS = love.system and (love.system.getOS()=="Android" or love.system.getOS()=="iOS")
 function love.focus(focused)
-    if not focused then held_keys,held_pads={},{} end
+    if not focused then held_keys,held_pads={},{}; touch:reset() end
+    if not focused and MOBILE_OS then save() end
     audio_away.unfocused=not focused; apply_background_audio()
 end
 function love.visible(visible)
+    if not visible and MOBILE_OS then save() end
     audio_away.hidden=not visible; apply_background_audio()
 end
 function love.gamepadreleased(joystick, button)
@@ -2170,25 +2223,26 @@ function love.gamepadpressed(joystick, button)
     if PADMAP[button] then input[PADMAP[button]] = true end
 end
 
--- 触屏覆盖层使用同一 input；坐标按游戏画布缩放/黑边还原，多指各只触发一次。
-function love.touchpressed(id,x,y)
+-- 触屏覆盖层使用同一 input；坐标按当前游戏画面位置还原（网页版虚拟键会让画面偏离居中），多指各只触发一次。
+function G.toubatsu_tap(x,y)
     if scene.draw~=Toubatsu.draw or interface.menu or interface:busy() then return end
     G.touch_controls=true
     local sw,sh=love.graphics.getDimensions()
-    local scale=math.min(sw/W,sh/H)
-    local bx,by=(x-(sw-W*scale)/2)/scale,(y-(sh-H*scale)/2)/scale
+    local gx,gy,scale=touch:game_rect(sw,sh,W,H)
+    local bx,by=(x-gx)/scale,(y-gy)/scale
     if scene.state=='choose' and by>=440 and by<=476 and bx>=24 and bx<=696 then
         scene.sel=math.min(4,math.floor((bx-24)/170)+1); input.a=true; return
     end
-    local key=scene.state=='enemy' and by>=440 and 'b' or require('toubatsu_touch').key(x,y,sw,sh)
-    if key then input_restores_audio(); input[key]=true end
+    local key=scene.state=='enemy' and by>=440 and 'b' or require('toubatsu_touch').key(bx,by,W,H)
+    if key then input[key]=true end
 end
 
 if TEST then
     -- 自动回归期间，桌面上的真实按键/手柄事件会把脚本暂停或改选项。
     -- 仅隔离系统事件派发；tests/ui.lua 直接调用以上输入回调仍照常受测。
     -- 失焦/隐藏也隔离：桌面切窗口不能把回归测试静音；tests/audio.lua 直接调 love.focus 受测。
-    for _,event in ipairs({'keypressed','keyreleased','gamepadpressed','gamepadreleased','joystickremoved','touchpressed','focus','visible'}) do
+    for _,event in ipairs({'keypressed','keyreleased','gamepadpressed','gamepadreleased','joystickremoved','focus','visible',
+                           'touchpressed','touchmoved','touchreleased','mousepressed','mousemoved','mousereleased'}) do
         love.handlers[event]=function() end
     end
 end
@@ -2265,12 +2319,7 @@ function love.update(dt)
             if daily_test then daily_test:before() end
         end
         if test_finished then break end
-        if not TEST or playbot then
-            local down=false
-            for key in pairs(held_keys) do if KEYMAP[key]=="a" then down=true end end
-            for _,key in pairs(held_pads) do if key=="a" then down=true end end
-            if down then input.a_down=true end
-        end
+        if (not TEST or playbot) and a_held() then input.a_down=true end
         -- 暂停战斗节拍，真实日历与离线使用同一条养成/睡醒逻辑。
         local bedtime = G.advance_game_clock()
         if bedtime then for k in pairs(input) do input[k]=nil end end
@@ -2305,6 +2354,7 @@ function love.update(dt)
         save_timer = save_timer + 1
         if save_timer >= 60 * 60 then save_timer = 0; save() end   -- 每分钟自动存档
     end
+    touch:update(dt)
     G.render_alpha = TEST and 0 or acc/STEP
     if not TEST then
         if not interface.menu and not interface:busy() then update_visuals(dt) else update_audio(dt) end
@@ -2363,10 +2413,11 @@ function love.draw()
     end
     love.graphics.setCanvas()
     local sw, sh = love.graphics.getDimensions()
-    local s = math.min(sw / W, sh / H)
+    local gx, gy, s = touch:game_rect(sw, sh, W, H)
     love.graphics.clear(0, 0, 0)
     love.graphics.setColor(1, 1, 1)
-    love.graphics.draw(canvas, (sw - W * s) / 2, (sh - H * s) / 2, 0, s, s)
+    love.graphics.draw(canvas, gx, gy, 0, s, s)
+    touch:draw()
     G.prefetch_next()
     Textures.end_frame()
     if test_drew_step and not test_finished then
