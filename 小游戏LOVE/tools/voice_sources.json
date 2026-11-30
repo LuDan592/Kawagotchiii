@@ -1,0 +1,354 @@
+{
+ "chiikawa_e_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 52.36,
+  "end": 53.04,
+  "stem": true,
+  "text": "え？",
+  "batch": "候选2/3",
+  "audition": "V49"
+ },
+ "chiikawa_hun_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 380.3,
+  "end": 381.14,
+  "stem": true,
+  "text": "フーン",
+  "other_l": "前一句是小八「これもらっていいの？」，间隔 0.40 s 静音"
+ },
+ "chiikawa_hun_2.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 373.61,
+  "end": 375.31,
+  "stem": true,
+  "text": "フーン",
+  "new_batch": "2026-11-09c"
+ },
+ "chiikawa_hun_3.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 388.98,
+  "end": 390.07,
+  "stem": true,
+  "text": "フーン",
+  "batch": "候选2/3",
+  "audition": "V50"
+ },
+ "chiikawa_hun_4.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 401.37,
+  "end": 402.33,
+  "stem": true,
+  "text": "フーン",
+  "batch": "候选2/3",
+  "audition": "V51"
+ },
+ "chiikawa_misc_2.ogg": {
+  "video": "8D6wAxrE66k",
+  "start": 21.84,
+  "end": 23.37,
+  "stem": true,
+  "text": "えいやー！"
+ },
+ "chiikawa_nn_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 51.28,
+  "end": 52.36,
+  "stem": true,
+  "text": "んん",
+  "batch": "候选2/3",
+  "audition": "V48"
+ },
+ "chiikawa_nq_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 14.36,
+  "end": 15.06,
+  "stem": true,
+  "text": "ん？",
+  "batch": "候选2/3",
+  "audition": "V53"
+ },
+ "chiikawa_un_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 18.78,
+  "end": 19.75,
+  "stem": true,
+  "text": "ウン"
+ },
+ "chiikawa_wa_1.ogg": {
+  "video": "L7gpAgpOBns",
+  "start": 1.23,
+  "end": 3.6,
+  "stem": true,
+  "text": "わっ！わー！"
+ },
+ "chiikawa_wa_3.ogg": {
+  "video": "8D6wAxrE66k",
+  "start": 12.1,
+  "end": 13.31,
+  "stem": true,
+  "text": "わー！"
+ },
+ "chiikawa_wa_4.ogg": {
+  "video": "8D6wAxrE66k",
+  "start": 14.24,
+  "end": 15.41,
+  "stem": true,
+  "text": "わー！"
+ },
+ "chiikawa_wa_5.ogg": {
+  "video": "a7cwqxmn7rY",
+  "start": 40.81,
+  "end": 41.54,
+  "stem": true,
+  "text": "わっ"
+ },
+ "hachiware_arigatou_1.ogg": {
+  "video": "DXum5UQeI2o",
+  "start": 12.7,
+  "end": 13.7,
+  "stem": true,
+  "text": "ありがとう！"
+ },
+ "hachiware_ashita_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 344.22,
+  "end": 345.34,
+  "stem": true,
+  "text": "明日食べよ",
+  "new_batch": "2026-11-09c"
+ },
+ "hachiware_ganbaru_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 115.93,
+  "end": 117.02,
+  "stem": true,
+  "text": "頑張るぞ"
+ },
+ "hachiware_iroiro_1.ogg": {
+  "video": "HAjJjkQK2yM",
+  "start": 207.14,
+  "end": 208.89,
+  "stem": true,
+  "text": "今日はいろんなことあった",
+  "new_batch": "2026-11-09c"
+ },
+ "hachiware_konnichiwa_1.ogg": {
+  "video": "DXum5UQeI2o",
+  "start": 8.48,
+  "end": 9.66,
+  "stem": true,
+  "text": "こんにちは！"
+ },
+ "hachiware_koreii_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 147.39,
+  "end": 150.12,
+  "stem": true,
+  "text": "えへへ…これいい！"
+ },
+ "hachiware_misc_2.ogg": {
+  "video": "i6d3K6ln-d4",
+  "start": 6.86,
+  "end": 8.64,
+  "stem": true,
+  "text": "これって、あれじゃん！"
+ },
+ "hachiware_misc_3.ogg": {
+  "video": "i6d3K6ln-d4",
+  "start": 20.07,
+  "end": 21.04,
+  "stem": true,
+  "text": "これでしょ！"
+ },
+ "hachiware_misc_6.ogg": {
+  "video": "DXum5UQeI2o",
+  "start": 19.2,
+  "end": 20.65,
+  "stem": true,
+  "text": "お願いします！"
+ },
+ "hachiware_ne_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 16.45,
+  "end": 17.09,
+  "stem": true,
+  "text": "ね?"
+ },
+ "hachiware_neenee_1.ogg": {
+  "video": "cE8wVmwY7VY",
+  "start": 1.925,
+  "end": 4.38,
+  "stem": true,
+  "text": "ねえねえねえ",
+  "other_l": "前一声是片头标题「ちいかわ」，间隔 0.29 s 静音"
+ },
+ "hachiware_nemuke_1.ogg": {
+  "video": "HAjJjkQK2yM",
+  "start": 226.46,
+  "end": 230.16,
+  "stem": true,
+  "text": "なんか眠気が飛んで、お腹すいちゃった",
+  "new_batch": "2026-11-09c"
+ },
+ "hachiware_oboerarenai_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 139.92,
+  "end": 141.52,
+  "stem": true,
+  "text": "全然覚えられない",
+  "new_batch": "2026-11-09c"
+ },
+ "hachiware_oishii_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 133.81,
+  "end": 135.65,
+  "stem": true,
+  "text": "美味しい"
+ },
+ "hachiware_onaji_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 353.65,
+  "end": 357.58,
+  "stem": true,
+  "text": "同じ気持ちじゃない時…どうしたらいいんだろう",
+  "new_batch": "2026-11-09c"
+ },
+ "hachiware_shiokke_1.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 100.91,
+  "end": 102.74,
+  "stem": true,
+  "text": "塩気が美味しい"
+ },
+ "usagi_fuu_1.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 19.54,
+  "end": 21.12,
+  "stem": true,
+  "text": "フゥー！",
+  "batch": "候选2/3",
+  "audition": "V63",
+  "author_ok": "转写复核对不上，作者 11-09 耳听认可"
+ },
+ "usagi_guhu_1.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 15.13,
+  "end": 18.7,
+  "stem": true,
+  "text": "グーッ！",
+  "batch": "候选2/3",
+  "audition": "V55"
+ },
+ "usagi_misc_2.ogg": {
+  "video": "D46jpgzaz7Y",
+  "start": 0.37,
+  "end": 2.57,
+  "stem": true,
+  "text": "ヤッホー！",
+  "other_r": "其后 0.26 s 是吉伊「わぁ！」"
+ },
+ "usagi_ora_1.ogg": {
+  "video": "SlLsv-yJ-kI",
+  "start": 65.8,
+  "end": 66.9,
+  "stem": true,
+  "text": "オラ",
+  "batch": "候选2/3",
+  "audition": "V58",
+  "author_ok": "说话人「中」，作者 11-09 耳听认可是乌萨奇"
+ },
+ "usagi_ura_1.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 8.5,
+  "end": 10.18,
+  "stem": true,
+  "text": "ウラララ…"
+ },
+ "usagi_wii_1.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 2.54,
+  "end": 7.62,
+  "stem": true,
+  "text": "ウィー…イヤッハー！",
+  "batch": "候选2/3",
+  "audition": "V62",
+  "author_ok": "转写复核对不上，作者 11-09 耳听认可"
+ },
+ "usagi_yaha_1.ogg": {
+  "video": "HAjJjkQK2yM",
+  "start": 41.19,
+  "end": 42.81,
+  "stem": true,
+  "text": "イヤッハー！"
+ },
+ "usagi_yaha_2.ogg": {
+  "video": "HAjJjkQK2yM",
+  "start": 199.28,
+  "end": 201.63,
+  "stem": true,
+  "text": "イヤハ！イヤハー！"
+ },
+ "usagi_yaha_3.ogg": {
+  "video": "D46jpgzaz7Y",
+  "start": 10.73,
+  "end": 14.35,
+  "stem": true,
+  "text": "イヤッハー！"
+ },
+ "usagi_yaha_4.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 0.0,
+  "end": 2.55,
+  "stem": true,
+  "text": "イヤッハー！"
+ },
+ "usagi_yaha_5.ogg": {
+  "video": "Os6aUZpViiw",
+  "start": 10.46,
+  "end": 13.55,
+  "stem": true,
+  "text": "イヤッハー！フゥー！"
+ },
+ "usagi_yaha_6.ogg": {
+  "video": "m4yfCS_YBUU",
+  "start": 48.25,
+  "end": 49.12,
+  "stem": true,
+  "text": "イヤッハーッ！"
+ },
+ "usagi_yaha_7.ogg": {
+  "video": "lTzWOVDvsKo",
+  "start": 235.09,
+  "end": 236.19,
+  "stem": true,
+  "text": "イヤハ"
+ },
+ "usagi_yaha_8.ogg": {
+  "video": "SlLsv-yJ-kI",
+  "start": 60.25,
+  "end": 61.43,
+  "stem": true,
+  "text": "イヤッハ！",
+  "batch": "候选2/3",
+  "audition": "V56"
+ },
+ "usagi_yaha_9.ogg": {
+  "video": "SlLsv-yJ-kI",
+  "start": 75.67,
+  "end": 79.11,
+  "stem": true,
+  "text": "イヤッハー！",
+  "batch": "候选2/3",
+  "audition": "V57"
+ },
+ "usagi_yahho_2.ogg": {
+  "video": "9t3WhAc-Cfc",
+  "start": 11.5,
+  "end": 13.0,
+  "stem": true,
+  "text": "ヤッホー",
+  "batch": "候选2/3",
+  "audition": "V59",
+  "author_ok": "说话人「中」，作者 11-09 耳听认可是乌萨奇"
+ }
+}

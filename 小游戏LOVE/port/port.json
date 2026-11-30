@@ -1,0 +1,20 @@
+{
+    "version": 4,
+    "name": "chiikawa.zip",
+    "items": ["Chiikawa.sh", "chiikawa"],
+    "items_opt": [],
+    "attr": {
+        "title": "Kawagotchiii",
+        "porter": ["LuDan592"],
+        "desc": "Kawagotchiii 是自用的三角色掌机养成游戏（类拓麻歌子）。",
+        "inst": "安装或更新完整 PortMaster（已自带 LÖVE 11.5），无需额外下载 runtime。muOS：Chiikawa.sh 放 ROMS/Ports/，chiikawa 文件夹放 SD 卡根目录 ports/。详见 chiikawa/真机安装说明.md。",
+        "genres": ["arcade"],
+        "image": {},
+        "rtr": true,
+        "runtime": [],
+        "reqs": [],
+        "arch": ["aarch64"],
+        "exp": false,
+        "min_glibc": ""
+    }
+}
