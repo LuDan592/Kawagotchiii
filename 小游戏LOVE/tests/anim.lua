@@ -166,6 +166,14 @@ function M.audit(G, log)
         local Foods, Roam, Family = require("foods"), require("roam"), require("family")
         local hachi = G.chars[2]
         local roam = Roam.new(G, Family.new(0))
+        -- 12-01：小八舞妓的「跳」动作帧袖子边缘像被切掉，撤掉 8 帧，跳改用立绘整体跳动；坐、捧着吃仍用动作帧。
+        do
+            local outfit = assert(hachi.outfit.kyoto_maiko)
+            roam.wear = function() return outfit end
+            assert(roam:proc_clip(2, "hop"), "kyoto_maiko hachiware hops with standing art")
+            assert(not roam:proc_clip(2, "sit"), "kyoto_maiko hachiware keeps drawn sit frames")
+            assert(not love.filesystem.getInfo("assets/anim/outfit/hachiware_kyoto_maiko_hop_1.png"), "cut-looking hop frames stay removed")
+        end
         for _, id in ipairs({"hokkaido_bear", "roastchicken", "hz_lotus", "hanbok", "inari_fox"}) do
             local outfit = assert(hachi.outfit[id])
             roam.wear = function() return outfit end
